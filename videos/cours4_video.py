@@ -31,7 +31,7 @@ BG, SURF, LINE = "0f1719", "152125", "26373b"
 FG, MUTED, TEAL, ORANGE = "e2ebe8", "95a7a8", "6cc2ad", "e48b60"
 TEAL_BG, ORANGE_BG = "1b3530", "3a2319"
 SANS, MATH = "Segoe UI", "Cambria Math"
-MATHCH = set("|⟨⟩ψαβθ√⊗⊕πΔ₀₁₂²·−Σ†")
+MATHCH = set("|⟨⟩ψαβθ√⊗⊕πΔ₀₁₂²·−Σ†ℏω∝∫⟹")
 VOICE, MODEL = "Sadachbia", "gemini-3.8-flash-tts"
 STYLE = ("un professeur de mathématiques français, calme, clair et chaleureux, qui explique à un étudiant ; "
          "rythme posé, articulation nette, intonation naturelle")
@@ -269,7 +269,7 @@ def cz(g, x, y1, y2, alpha=1.0, hot=False):
 
 def make_title(num, title, sub):
     def s(g, t, b):
-        g.text(960, 380, f"Cours 4 · vidéo {num}/5", 40, TEAL, ease(t, 0), bold=True)
+        g.text(960, 380, f"Cours 4 · vidéo {num}/{len(VIDEOS)}", 40, TEAL, ease(t, 0), bold=True)
         g.text(960, 500, title, 92, FG, ease(t, 0.2), bold=True)
         g.text(960, 620, sub, 44, MUTED, ease(t, 0.5))
     return s
@@ -580,7 +580,7 @@ def v3_partial(g, t, b):
 
 
 V3 = [
-    (make_title(3, "La mesure", "des bits, des fréquences, des projecteurs"), ["Troisième vidéo : la mesure."]),
+    (make_title(4, "La mesure", "des bits, des fréquences, des projecteurs"), ["Quatrième vidéo : la mesure."]),
     (v3_shots, ["Mesurer un qubit donne un seul bit, et détruit la superposition.",
                 "Alors on prépare le même état, on le mesure, et on recommence, encore et encore.",
                 ("Plus N grandit, plus les fréquences approchent |α|² et |β|².",
@@ -698,7 +698,7 @@ def v4_bell(g, t, b):
 
 
 V4 = [
-    (make_title(4, "La valeur moyenne", "espérance, tomographie, mesure jointe"), ["Quatrième vidéo : la valeur moyenne."]),
+    (make_title(5, "La valeur moyenne", "espérance, tomographie, mesure jointe"), ["Cinquième vidéo : la valeur moyenne."]),
     (v4_die, ["L'espérance, c'est la moyenne des résultats, pondérés par leur probabilité.",
               "Un dé équilibré donne en moyenne trois virgule cinq. Pourtant, on ne tire jamais trois virgule cinq."]),
     (v4_z, ["En quantique, c'est pareil. Une mesure de Z donne toujours plus un ou moins un.",
@@ -766,7 +766,7 @@ def v5_end(g, t, b):
 
 
 V5 = [
-    (make_title(5, "L'écart-type", "l'incertitude d'une mesure"), ["Dernière vidéo : l'écart-type."]),
+    (make_title(6, "L'écart-type", "l'incertitude d'une mesure"), ["Dernière vidéo : l'écart-type."]),
     (v5_formula, ["L'écart-type mesure à quel point les résultats sont dispersés autour de la moyenne.",
                   "Pour une porte de Pauli, le carré vaut l'identité, et la formule se simplifie."]),
     (v5_zero, [("|0⟩ est au pôle nord, à égale distance de |+⟩ et de |−⟩.",
@@ -779,7 +779,274 @@ V5 = [
     (v5_end, ["À retenir : un même état peut être certain pour une mesure, et totalement incertain pour une autre."]),
 ]
 
-VIDEOS = {"1-portes": V1, "2-cnot": V2, "3-mesure": V3, "4-esperance": V4, "5-ecart-type": V5}
+# ---------------------------------------------------------------- vidéo 3 : l'équation de Schrödinger (section 8)
+
+def s8_two(g, t, b):
+    title_bar(g, "Le 2e postulat a deux formes")
+    a, k = ease(t, b[0]), ease(t, b[1])
+    g.box(140, 220, 780, 560, SURF, TEAL, a)
+    g.text(530, 290, "par étapes", 44, TEAL, a, bold=True)
+    g.pill(300, 470, "|ψ(t₁)⟩", 44, FG, SURF, a, pad=18)
+    gate(g, 530, 470, "U", a)
+    g.arrow(390, 470, 475, 470, a, MUTED, a)
+    g.arrow(585, 470, 665, 470, a, MUTED, a)
+    g.pill(760, 470, "|ψ(t₂)⟩", 44, FG, SURF, a, pad=18)
+    g.text(530, 650, "|ψ(t₂)⟩ = U|ψ(t₁)⟩", 50, FG, a)
+    g.box(1000, 220, 780, 560, SURF, ORANGE, k)
+    g.text(1390, 290, "en continu", 44, ORANGE, k, bold=True)
+    # une flèche qui avance par petits pas : chaque instant compte
+    for i in range(9):
+        x = 1100 + i * 70
+        g.arrow(x, 470, x + 55, 470 - 30 * math.sin(i / 2), ease(t, b[1] + 0.8 + i * 0.12), ORANGE, k, 3, 12)
+    g.text(1390, 650, "iℏ d|ψ⟩/dt = H|ψ⟩", 54, FG, k)
+    g.text(960, 900, "la même loi : vue de loin (U) ou instant par instant (Schrödinger)", 42, MUTED, ease(t, b[1] + 3))
+
+
+def s8_read(g, t, b):
+    title_bar(g, "Lire l'équation de Schrödinger")
+    parts = [("iℏ", 2), (" d|ψ⟩/dt", 0), ("  =  ", None), ("H", 1), ("|ψ⟩", None)]
+    hot = -1 if t >= b[3] else max([i for i, x in enumerate(b[:3]) if t >= x] or [-1])
+    order = {0: 0, 1: 1, 2: 2}
+    cols = [(s, ORANGE if k is not None and order[k] == hot else FG) for s, k in parts]
+    g.runs(960, 330, cols, 110, ease(t, 0))
+    notes = [("d|ψ⟩/dt", "la vitesse de l'état : comment la flèche bouge à cet instant"),
+             ("H", "le hamiltonien : la matrice de l'énergie du système"),
+             ("iℏ", "ℏ : constante de Planck réduite · i : un mouvement qui tourne")]
+    for i, (lab, txt) in enumerate(notes):
+        a = ease(t, b[i])
+        y = 540 + i * 110
+        g.box(260, y - 45, 1400, 90, ORANGE_BG if hot == i else SURF, ORANGE if hot == i else LINE, a, 12)
+        g.text(330, y, lab, 46, ORANGE if hot == i else TEAL, a, anchor=0)
+        g.text(600, y, txt, 38, FG, a, anchor=0)
+    g.text(960, 960, "c'est l'énergie qui décide dans quelle direction, et à quelle vitesse, la flèche tourne", 40,
+           TEAL, ease(t, b[3]), bold=True)
+
+
+def s8_car(g, t, b):
+    title_bar(g, "Une image : la vitesse et le trajet")
+    xs = np.linspace(200, 1720, 200)
+    ys = 560 - 120 * np.sin((xs - 200) / 1520 * math.pi * 1.5)
+    cr = g.cr
+    g.color(LINE)
+    cr.set_line_width(10)
+    for i, (x, y) in enumerate(zip(xs, ys)):
+        (cr.move_to if i == 0 else cr.line_to)(x, y)
+    cr.stroke()
+    k = min(1.0, max(0.0, (t - b[0] - 0.5) / 5.0))
+    i = int(k * (len(xs) - 1))
+    cx, cy = xs[i], ys[i]
+    g.circle(cx, cy, 22, ORANGE, None, 1)
+    if 0 < i < len(xs) - 1:  # la vitesse : une petite flèche tangente
+        dx, dy = xs[i + 1] - xs[i - 1], ys[i + 1] - ys[i - 1]
+        n = math.hypot(dx, dy)
+        g.arrow(cx, cy, cx + 120 * dx / n, cy + 120 * dy / n, 1, ORANGE, ease(t, b[0] + 0.3), 5, 18)
+    g.text(200, 690, "départ", 38, MUTED)
+    g.text(1720, 360, "arrivée", 38, MUTED)
+    g.text(960, 230, "Schrödinger = la vitesse à chaque instant", 46, ORANGE, ease(t, b[0]), bold=True)
+    a = ease(t, b[1])
+    g.arrow(200, 720, 1720, 420, a, TEAL, a, 5, 26)
+    g.text(1100, 700, "U = le trajet complet", 46, TEAL, a, bold=True)
+    g.text(960, 900, "additionner les petites vitesses (intégrer) :", 40, FG, ease(t, b[1] + 2))
+    g.text(960, 990, "U = e^(−iHt/ℏ)", 64, TEAL, ease(t, b[1] + 3), bold=True)
+
+
+def s8_energy(g, t, b):
+    title_bar(g, "H est hermitien : énergies réelles, évolution unitaire")
+    g.text(500, 280, "H = H†", 70, TEAL, ease(t, b[0]), bold=True)
+    levels = [(0, "E₀ (fondamental)"), (1.0, "E₁"), (1.6, "E₂"), (2.0, "E₃")]
+    for i, (e, lab) in enumerate(levels):
+        a = ease(t, b[0] + 1.5 + i * 0.4)
+        y = 860 - e * 210
+        g.line(260, y, 700, y, ORANGE if i == 0 else FG, a, 5)
+        g.text(730, y, lab, 40, ORANGE if i == 0 else FG, a, anchor=0)
+    g.arrow(200, 900, 200, 380, ease(t, b[0] + 1.2), MUTED, 1, 3, 18)
+    g.text(200, 340, "énergie", 34, MUTED, ease(t, b[0] + 1.2))
+    a = ease(t, b[1])
+    g.box(1130, 380, 640, 380, SURF, TEAL, a)
+    g.text(1450, 460, "H hermitien", 46, FG, a)
+    g.arrow(1450, 510, 1450, 580, ease(t, b[1] + 0.8), ORANGE, a)
+    g.text(1450, 640, "e^(−iHt/ℏ) unitaire", 50, TEAL, ease(t, b[1] + 1.2), bold=True)
+    g.text(1450, 840, "les deux formes du postulat disent la même chose", 36, MUTED, ease(t, b[1] + 3))
+
+
+def phasor(g, cx, cy, r, mod, ang, color, alpha, label):
+    g.circle(cx, cy, r, None, LINE, alpha, 2)
+    g.line(cx - r - 20, cy, cx + r + 20, cy, "33474b", alpha, 2)
+    g.line(cx, cy - r - 20, cx, cy + r + 20, "33474b", alpha, 2)
+    g.arrow(cx, cy, cx + r * mod * math.cos(ang), cy - r * mod * math.sin(ang), 1, color, alpha, 6, 22)
+    g.text(cx, cy + r + 60, label, 44, color, alpha)
+
+
+def s8_diag(g, t, b):
+    title_bar(g, "H diagonal : chaque amplitude tourne à sa propre vitesse")
+    g.text(330, 300, "H =", 56, FG, ease(t, 0), anchor=1, math_=True)
+    g.matrix(520, 300, [["E₀", "0"], ["0", "E₁"]], 52, ease(t, 0))
+    run = max(0.0, t - b[1])
+    al, be = math.sqrt(2 / 3), math.sqrt(1 / 3)
+    a = ease(t, b[1])
+    phasor(g, 1060, 330, 150, al, -0.9 * run, TEAL, a, "α · e^(−iE₀t/ℏ)")
+    phasor(g, 1560, 330, 150, be, -2.4 * run, ORANGE, a, "β · e^(−iE₁t/ℏ)")
+    g.text(1310, 610, "E₁ > E₀ : β tourne plus vite", 38, MUTED, ease(t, b[1] + 2))
+    k = ease(t, b[2])
+    for i, (p, c, lab) in enumerate(((2 / 3, TEAL, "|α|² = 2/3"), (1 / 3, ORANGE, "|β|² = 1/3"))):
+        x = 380 + i * 300
+        g.box(x - 70, 960 - 300 * p, 140, 300 * p, c, None, k * 0.85, 6)
+        g.text(x, 1000, lab, 38, c, k)
+    g.text(1310, 790, "les longueurs ne bougent pas : probabilités constantes", 40, FG, ease(t, b[2] + 0.8))
+    g.text(1310, 870, "seule la phase relative tourne", 46, TEAL, ease(t, b[2] + 2), bold=True)
+
+
+def s8_prec(g, t, b):
+    title_bar(g, "H = (ℏω/2)·Z  ⟹  U = R_Z(ωt) : la précession")
+    th = math.radians(60)
+    start = (math.sin(th), 0, math.cos(th))
+    run = max(0.0, t - b[0] - 1.0)
+    v = rotate(start, (0, 0, 1), 0.9 * run)
+    trail = [rotate(start, (0, 0, 1), 0.9 * s) for s in np.linspace(max(0, run - 5), run, 40)] if run else None
+    bloch(g, 640, 600, 330, v, axis=(0, 0, 1), axis_label="z", trail=trail)
+    g.text(1100, 300, "H = (ℏω/2)·Z", 54, FG, ease(t, b[1]), anchor=0)
+    g.text(1100, 400, "U = e^(−iHt/ℏ) = e^(−iωt·Z/2)", 46, FG, ease(t, b[1] + 1.5), anchor=0)
+    g.text(1100, 500, "= R_Z(ωt)", 60, ORANGE, ease(t, b[1] + 3), anchor=0, bold=True)
+    g.text(1100, 680, "la flèche tourne autour de z, sans s'arrêter", 40, FG, ease(t, b[2]), anchor=0)
+    g.text(1100, 760, "sa hauteur ne change pas :", 40, FG, ease(t, b[2] + 1.5), anchor=0)
+    g.text(1100, 830, "p(0) = cos²(30°) = 3/4, constant", 44, TEAL, ease(t, b[2] + 2.5), anchor=0, math_=True)
+
+
+def s8_rabi(g, t, b):
+    title_bar(g, "H ∝ X : l'oscillation de Rabi")
+    run = max(0.0, t - b[0] - 1.5)
+    w = 0.85
+    v = rotate((0, 0, 1), (1, 0, 0), w * run)
+    trail = [rotate((0, 0, 1), (1, 0, 0), w * s) for s in np.linspace(max(0, run - 3.6), run, 40)] if run else None
+    bloch(g, 560, 600, 300, v, axis=(1, 0, 0), axis_label="x", trail=trail)
+    x0, x1, y0, sc = 1020, 1800, 760, 380  # graphe de p(1) en fonction du temps
+    a = ease(t, b[1])
+    g.line(x0, y0, x1, y0, MUTED, a, 2)
+    g.line(x0, y0, x0, y0 - sc - 20, MUTED, a, 2)
+    g.text(x0 - 15, y0 - sc, "1", 34, MUTED, a, anchor=1)
+    g.text(x0 - 15, y0, "0", 34, MUTED, a, anchor=1)
+    g.text(x0 - 30, y0 - sc / 2, "p(1)", 36, ORANGE, a, anchor=1)
+    g.text(x1, y0 + 40, "temps", 34, MUTED, a, anchor=1)
+    span = 15.0
+    if run > 0 and a > 0:
+        cr = g.cr
+        g.color(ORANGE, a)
+        cr.set_line_width(4)
+        for i, s in enumerate(np.linspace(0, min(run, span), 200)):
+            x = x0 + (x1 - x0) * s / span
+            (cr.move_to if i == 0 else cr.line_to)(x, y0 - sc * math.sin(w * s / 2) ** 2)
+        cr.stroke()
+    g.text(1410, 860, "|0⟩ → |1⟩ → |0⟩ → …", 50, FG, ease(t, b[1] + 1))
+    g.text(1410, 960, "laser allumé le temps d'un demi-tour = porte X", 40, TEAL, ease(t, b[2] + 1.5), bold=True)
+
+
+def s8_gate(g, t, b):
+    title_bar(g, "Une porte = un hamiltonien appliqué pendant un temps")
+    a = ease(t, 0)
+    g.line(200, 560, 1720, 560, MUTED, a, 3)
+    g.text(1720, 610, "temps", 34, MUTED, a, anchor=1)
+    k = ease(t, b[0] + 1, 1.5)
+    g.box(600, 360, mix(0, 520, k), 200, ORANGE_BG, ORANGE, a, 6)
+    g.text(860, 320, "impulsion laser : H(t)", 40, ORANGE, ease(t, b[0] + 1.5))
+    g.text(860, 610, "durée t", 38, ORANGE, ease(t, b[0] + 2.5))
+    g.arrow(860, 680, 860, 770, ease(t, b[0] + 3), TEAL)
+    gate(g, 860, 840, "X", ease(t, b[0] + 3.4))
+    g.text(1200, 840, "U = e^(−iHt/ℏ)", 46, TEAL, ease(t, b[0] + 3.4), anchor=0)
+    g.text(960, 990, "Pasqal (analogique) : on programme directement H(t), et U en découle", 40, FG, ease(t, b[1] + 1))
+
+
+def s8_traps(g, t, b):
+    title_bar(g, "Deux pièges de la diapo")
+    for i, (head, lines) in enumerate((
+            ("H diagonal ?", ["seulement dans la base de ses états propres", "dans la base de calcul : souvent des termes",
+                              "hors diagonale (comme X)"]),
+            ("H qui dépend du temps", ["la formule avec ∫H(t)dt n'est exacte", "que si H(t) commute avec H(t')",
+                                       "à retenir : l'évolution reste unitaire"]))):
+        a = ease(t, b[i])
+        x = 120 + i * 860
+        g.box(x, 260, 820, 560, SURF, ORANGE, a)
+        g.text(x + 410, 340, head, 50, ORANGE, a, bold=True)
+        for j, s in enumerate(lines):
+            g.text(x + 60, 470 + j * 90, s, 38, TEAL if j == 2 and i == 1 else FG, ease(t, b[i] + 0.6 + j * 0.4), anchor=0)
+
+
+def s8_recap(g, t, b):
+    title_bar(g, "En résumé")
+    for i, (s, c) in enumerate((("Schrödinger : la vitesse de l'état à chaque instant", FG),
+                                ("U = e^(−iHt/ℏ) : le trajet complet", FG),
+                                ("H hermitien ⟹ U unitaire : réversible, norme conservée", FG),
+                                ("l'énergie décide de la rotation (précession, Rabi)", TEAL))):
+        g.text(960, 340 + i * 130, s, 50, c, ease(t, b[0] + i * 1.2), bold=i == 3)
+
+
+VS = [
+    (make_title(3, "L'équation de Schrödinger", "le 2e postulat, vu instant par instant"),
+     [("Troisième vidéo : l'équation de Schrödinger.", "Troisième vidéo : l'équation de Schrödinger.")]),
+    (s8_two, ["Le deuxième postulat a deux formes. La première, tu la connais : une matrice unitaire U fait passer "
+              "l'état d'un instant à un autre. C'est la vision par étapes, celle des circuits.",
+              "La deuxième, c'est l'équation de Schrödinger. Elle dit exactement la même chose, mais instant par instant."]),
+    (s8_read, [("À gauche, d|ψ⟩/dt : la vitesse de l'état.",
+                "À gauche, la dérivée de ket psi par rapport au temps : c'est la vitesse de l'état, la façon dont la "
+                "flèche bouge à cet instant précis."),
+               ("À droite, H : le hamiltonien, la matrice de l'énergie.",
+                "À droite, H, le hamiltonien : la matrice qui représente l'énergie du système."),
+               ("Devant : iℏ. ℏ est une constante, le i rend le mouvement tournant.",
+                "Et devant, i fois h barre. H barre est la constante de Planck réduite, et le i rend le mouvement "
+                "tournant, au lieu de faire grandir ou rétrécir la flèche."),
+               ("L'énergie décide de la direction et de la vitesse de rotation.",
+                "L'équation dit donc : c'est l'énergie qui décide dans quelle direction, et à quelle vitesse, la flèche tourne.")]),
+    (s8_car, [("Image : une voiture. Schrödinger = sa vitesse à chaque instant.",
+               "Prenons une image : une voiture. L'équation de Schrödinger, c'est sa vitesse, à chaque instant du trajet."),
+              ("U = le trajet complet. Intégrer les vitesses donne U = e^(−iHt/ℏ).",
+               "La matrice U, c'est le trajet complet, du départ à l'arrivée. Additionner toutes ces petites vitesses, "
+               "c'est intégrer. Et on obtient : U égale exponentielle de moins i H t sur h barre.")]),
+    (s8_energy, [("H est hermitien : ses valeurs propres, réelles, sont les niveaux d'énergie.",
+                  "Le hamiltonien est hermitien : il est égal à son adjoint. Conséquence : ses valeurs propres sont "
+                  "réelles. Ce sont les niveaux d'énergie du système : E zéro, l'état fondamental, puis E un, et ainsi de suite."),
+                 ("H hermitien ⟹ e^(−iHt/ℏ) unitaire : les deux formes sont équivalentes.",
+                  "Et quand H est hermitien, l'exponentielle de moins i H t sur h barre est toujours unitaire. "
+                  "Les deux formes du postulat disent donc exactement la même chose.")]),
+    (s8_diag, [("Cas simple : H diagonal, avec E₀ et E₁.",
+                "Prenons le cas le plus simple : H est diagonal, avec E zéro et E un sur la diagonale."),
+               ("Chaque amplitude tourne dans le plan complexe, à une vitesse liée à son énergie.",
+                "Alors chaque amplitude tourne simplement dans le plan complexe, chacune à sa propre vitesse, "
+                "proportionnelle à son énergie."),
+               ("Les longueurs ne changent pas : probabilités constantes. Seule la phase relative tourne.",
+                "Les longueurs, elles, ne changent pas : les probabilités restent les mêmes. Seule la phase relative "
+                "entre les deux amplitudes tourne.")]),
+    (s8_prec, [("Une phase relative qui tourne = une rotation autour de z.",
+                "Et une phase relative qui tourne, sur la sphère de Bloch, c'est une rotation autour de l'axe z."),
+               ("H = (ℏω/2)·Z : les ℏ se simplifient, U = R_Z(ωt).",
+                "Prenons H égal à h barre oméga sur deux, fois Z. Dans la formule, les h barre se simplifient, et U "
+                "devient exactement la rotation R Z, d'angle oméga t."),
+               ("La flèche tourne autour de z sans s'arrêter : la précession. Sa hauteur, donc p(0), est constante.",
+                "La flèche tourne autour de z, à vitesse constante, sans jamais s'arrêter : c'est la précession. "
+                "Sa hauteur, donc la probabilité de mesurer zéro, ne change pas.")]),
+    (s8_rabi, [("Avec H ∝ X, la flèche tourne autour de l'axe x.",
+                "Changeons d'hamiltonien : H proportionnel à X. Cette fois, la flèche tourne autour de l'axe x."),
+               ("|0⟩ part vers |1⟩, puis revient : p(1) oscille. C'est l'oscillation de Rabi.",
+                "Ket zéro part vers ket un, l'atteint, puis revient, et recommence. La probabilité de mesurer un "
+                "oscille : c'est l'oscillation de Rabi."),
+               ("C'est ce que fait un laser sur un atome. Un demi-tour exact = une porte X.",
+                "C'est exactement ce que fait un laser sur un atome. Laisse-le allumé le temps d'un demi-tour, "
+                "et tu obtiens une porte X.")]),
+    (s8_gate, [("Une porte = un hamiltonien appliqué pendant un temps bien choisi.",
+                "Voilà le lien avec les circuits : une porte, c'est un hamiltonien qu'on a laissé agir pendant un "
+                "temps bien choisi."),
+               ("Chez Pasqal, on programme directement H(t) avec des impulsions laser.",
+                "Sur une machine analogique comme celles de Pasqal, on ne programme même plus des portes : on "
+                "programme directement H de t, avec des impulsions laser, et U en découle.")]),
+    (s8_traps, [("Piège 1 : H n'est diagonal que dans sa propre base.",
+                 "Deux pièges dans la diapo. D'abord, H n'est diagonal que dans la base de ses états propres. "
+                 "Dans la base de calcul, il a en général des termes hors de la diagonale, comme X."),
+                ("Piège 2 : avec H(t), la formule à l'intégrale n'est pas toujours exacte. L'évolution reste unitaire.",
+                 "Ensuite, quand H change avec le temps, la formule avec l'intégrale n'est exacte que dans des cas "
+                 "particuliers. Ce qu'il faut retenir : l'évolution reste unitaire.")]),
+    (s8_recap, [("Schrödinger donne la vitesse, U le trajet, et l'énergie décide de la rotation.",
+                 "En résumé : Schrödinger donne la vitesse, U donne le trajet, et l'énergie décide de la rotation.")]),
+]
+
+VIDEOS = {"1-portes": V1, "2-cnot": V2, "3-schrodinger": VS, "4-mesure": V3, "5-esperance": V4, "6-ecart-type": V5}
 
 
 # ---------------------------------------------------------------- voix (Gemini TTS, comme gemini.py)
@@ -787,7 +1054,7 @@ VIDEOS = {"1-portes": V1, "2-cnot": V2, "3-mesure": V3, "4-esperance": V4, "5-ec
 def spoken_text(s):
     """Ce que Gemini doit lire : les kets en toutes lettres."""
     for a, b in (("|0⟩", "ket zéro"), ("|1⟩", "ket un"), ("|+⟩", "ket plus"), ("|−⟩", "ket moins"), ("θ", "thêta"),
-                 ("|ψ⟩", "ket psi")):
+                 ("|ψ⟩", "ket psi"), ("ℏ", "h barre"), ("ω", "oméga")):
         s = s.replace(a, b)
     return s
 
@@ -857,13 +1124,26 @@ def write_wav(path, a):
         f.writeframes(a.tobytes())
 
 
+CHUNK = 1400  # caractères par requête : assez peu pour que Gemini dise tout, assez pour économiser le quota
+
+
 def batch(scenes, cache):
-    """Les phrases pas encore dites, en UNE requête (le quota gratuit est de 10 requêtes par jour) :
+    """Les phrases pas encore dites, par lots (le quota gratuit est de 10 requêtes par jour) : dans chaque lot,
     séparées par de longues pauses, puis recoupées aux plus longs silences et rangées dans le cache, phrase par phrase."""
     texts = [spoken_text(b[1] if isinstance(b, tuple) else b) for _, beats in scenes for b in beats]
     missing = [s for s in texts if not os.path.exists(cached(s, cache))]
-    if len(missing) < 2:
-        return
+    lots, lot = [], []
+    for s in missing:
+        if lot and sum(len(x) for x in lot) + len(s) > CHUNK:
+            lots.append(lot)
+            lot = []
+        lot.append(s)
+    for lot in lots + [lot]:
+        if len(lot) > 1:
+            split(lot, cache)
+
+
+def split(missing, cache):
     whole = read_wav(gemini(" <long pause> ".join(missing), cache))
     win = int(0.02 * RATE)
     loud = np.abs(whole[:len(whole) // win * win].astype(np.int32)).reshape(-1, win).max(1) > 600
