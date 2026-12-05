@@ -1165,12 +1165,13 @@ def split(missing, cache):
           f"{min(c[0] for c in cuts) * 0.02:.2f} s)", flush=True)
 
 
-SILENT = False  # --silent : durée estimée, sans voix (pour vérifier la mise en page sans quota)
+SILENT = False  # --silent : sans voix, au rythme de lecture des sous-titres (quand le quota Gemini est épuisé)
+READ = 12  # caractères lus par seconde en mode --silent
 
 
 def speak(text, cache):
     if SILENT and not os.path.exists(cached(spoken_text(text), cache)):
-        return np.zeros(int(len(text) / 15 * RATE), np.int16)
+        return np.zeros(int((len(text) / READ + 0.6) * RATE), np.int16)
     with wave.open(gemini(spoken_text(text), cache)) as w:
         assert (w.getframerate(), w.getnchannels(), w.getsampwidth()) == (RATE, 1, 2)
         a = np.frombuffer(w.readframes(w.getnframes()), np.int16)
@@ -1270,10 +1271,10 @@ def main():
     p.add_argument("--out", default=".", help="directory of the MP4 and VTT files (default: current)")
     p.add_argument("--cache", default=os.path.expanduser("~/.cache/yt-publisher/cours4"))
     p.add_argument("--stills", metavar="DIR", help="only write one PNG per sentence into DIR, to check the layout")
-    p.add_argument("--silent", action="store_true", help="with --stills: no Gemini request, estimated durations")
+    p.add_argument("--silent", action="store_true",
+                   help="no Gemini request: a mute video paced for reading its subtitles "
+                        "(sentences already in the cache keep their voice)")
     a = p.parse_args()
-    if a.silent and not a.stills:
-        p.error("--silent needs --stills")
     global SILENT
     SILENT = a.silent
     os.makedirs(a.cache, exist_ok=True)
